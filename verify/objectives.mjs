@@ -1,5 +1,5 @@
 // Checks the quiz's topics and question bank against the owner's objectives
-// doc (verify/objectives-secplus-2026-09-30.md, copied verbatim), then drives
+// doc (verify/objectives-secplus-v7-2026-12-12.md, copied verbatim), then drives
 // the custom quiz page in Chromium:
 //   - window.OBJECTIVES is the doc's topics, in its order, numbered 1.1, 1.2 ...
 //     per domain, each in its doc domain
@@ -40,7 +40,7 @@ const RIGHT = { 43: 'Mandatory vacation' };
 
 // ---- the doc: domains in order, each with its topics in order ----
 const DOC = [];
-for (const line of fs.readFileSync(path.join(HERE, 'objectives-secplus-2026-09-30.md'), 'utf8').split('\n')) {
+for (const line of fs.readFileSync(path.join(HERE, 'objectives-secplus-v7-2026-12-12.md'), 'utf8').split('\n')) {
   let m;
   if ((m = line.match(/^### \*\*(.+) \((\d+)%\)\*\*/))) DOC.push({ name: m[1], topics: [] });
   else if ((m = line.match(/^\s+- \*\*(.+?):\*\*/)) && DOC.length) DOC[DOC.length - 1].topics.push(m[1]);
@@ -115,22 +115,22 @@ async function run(dir, pending = PENDING) {
         `custom quiz shows ${JSON.stringify(s)}, bank has ${o && `${o.domain} / ${o.id} — ${o.label} / ${count[o.id]}`}`);
     }
 
-    // a quiz on one topic draws only from it (4.1 is the biggest, so it clears the 45 minimum alone)
+    // a quiz on one topic draws only from it (4.6 is the biggest V7 topic, so it clears the 45 minimum alone)
     await page.click('#selectNoneBtn');
-    await page.check('.objective-row[data-obj="4.1"] input');
+    await page.check('.objective-row[data-obj="4.6"] input');
     await page.click('#startBtn');
     await page.waitForURL(/quiz\.html/);
     const cfg = await page.evaluate(() => JSON.parse(sessionStorage.getItem('sq_config')));
-    ok(JSON.stringify(cfg.objectiveIds) === '["4.1"]', `a 4.1-only quiz was configured with ${JSON.stringify(cfg.objectiveIds)}`);
+    ok(JSON.stringify(cfg.objectiveIds) === '["4.6"]', `a 4.6-only quiz was configured with ${JSON.stringify(cfg.objectiveIds)}`);
     const tag = await page.$eval('.objective-tag', e => e.textContent.replace(/\s+/g, ' ').trim());
-    ok(tag === `4.1 · ${topic['4.1'].label}`, `the question header reads "${tag}"`);
+    ok(tag === `4.6 · ${topic['4.6'].label}`, `the question header reads "${tag}"`);
     const text = await page.$eval('.question-text', e => e.textContent);
     const q = B.find(x => x.question === text);
-    ok(q && q.objectiveId === '4.1', `a 4.1-only quiz showed a ${q && q.objectiveId} question`);
+    ok(q && q.objectiveId === '4.6', `a 4.6-only quiz showed a ${q && q.objectiveId} question`);
 
     // the newest questions play: a quiz on the newest topics (or on every topic, before any
     // are written), answered right, is marked right
-    const newest = B.filter(x => x.source && x.source.startsWith('written 30 Sept 2026'));
+    const newest = B.filter(x => x.source && x.source.startsWith('written 12 Dec 2026'));
     const topics = newest.length ? [...new Set(newest.map(x => x.objectiveId))] : O.map(o => o.id);
     await page.evaluate(t => { localStorage.clear(); sessionStorage.setItem('sq_config', JSON.stringify({ mode: 'custom', count: 24, objectiveIds: t, theme: 'theme-green', label: 'New questions' })); }, topics);
     await page.goto(`${URL}/quiz.html`);

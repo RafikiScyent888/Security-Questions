@@ -8,8 +8,9 @@
     shuffle: "sq_shuffle_v1",         // Shuffle order: "1" on (the default), "0" off
     easier: "cwp-easier-reading",     // shared by every test bank on rafikiscyent888.github.io
   };
-  // Questions written for the updated objectives (30 September 2026).
-  const NEW_SOURCE = "written 30 Sept 2026";
+  // Questions written for the updated objectives: the Security+ V7 (SY0-701) top-ups of 12 December 2026,
+  // when the owner rolled every Security+ training aid back from V8 to V7.
+  const NEW_SOURCE = "written 12 Dec 2026";
   const NEW_CHIP = "New for the updated objectives";
   // "Review in CertMaster Learn" opens CompTIA's CertMaster Learn sign-in until
   // the owner confirms the address their students use. No lesson numbers: the
@@ -17,24 +18,25 @@
   const CERTMASTER_URL = "https://www.comptia.org/en-us/resources/certmaster-training/learn/";
   const TOPIC_Q = 25;   // questions in a "Practice this topic" quiz
   // Each topic's own colour: the rainbow, in topic order, chosen by the owner on
-  // 31 October 2026, in deep shades for this light page. White lettering on
-  // every one is over 7:1, and a colour always goes with its topic's number.
+  // 31 October 2026, in deep shades for this light page. Re-spaced for V7's 28 topics
+  // on 12 December 2026 by resampling the approved 26 along the same path. White
+  // lettering on every one is over 7:1, and a colour always goes with its topic's number.
   const TOPIC_COLOR = {
-    "1.1": "#8e3649", "1.2": "#721b20", "1.3": "#8e3a24",
-    "2.1": "#682b01", "2.2": "#834600", "2.3": "#593800", "2.4": "#6d5207", "2.5": "#4b4000",
-    "3.1": "#585a2a", "3.2": "#364703", "3.3": "#3f5f32", "3.4": "#044e20",
-    "4.1": "#2c6149", "4.2": "#004b3e", "4.3": "#27605b", "4.4": "#07494c", "4.5": "#006070", "4.6": "#01475c", "4.7": "#245c7e", "4.8": "#004077",
-    "5.1": "#34549a", "5.2": "#31357d", "5.3": "#584a96", "5.4": "#4c2b73", "5.5": "#704086", "5.6": "#5f2360",
+    "1.1": "#8f384b", "1.2": "#751f25", "1.3": "#8d3d2c", "1.4": "#6b2c08",
+    "2.1": "#80470d", "2.2": "#5c3600", "2.3": "#6d5113", "2.4": "#4d3d05", "2.5": "#5c5721",
+    "3.1": "#3c4217", "3.2": "#495c24", "3.3": "#294625", "3.4": "#206139",
+    "4.1": "#1f4635", "4.2": "#1e5f53", "4.3": "#1a4541", "4.4": "#245e60", "4.5": "#01454f", "4.6": "#145d6f", "4.7": "#11435a", "4.8": "#215a83", "4.9": "#143f74",
+    "5.1": "#3d5195", "5.2": "#38377a", "5.3": "#5b4a91", "5.4": "#512e75", "5.5": "#724286", "5.6": "#612762",
   };
 
   // The same hues, bright, for the dark page (31 October 2026): dark lettering on
   // every one is over 7:1, and neighbours alternate in lightness so they stay apart.
   const TOPIC_BRIGHT = {
-    "1.1": "#ea8898", "1.2": "#ffb2ae", "1.3": "#e98c73",
-    "2.1": "#ffb48d", "2.2": "#de9354", "2.3": "#f7ba6a", "2.4": "#c79f41", "2.5": "#dac665",
-    "3.1": "#a6aa49", "3.2": "#b3d077", "3.3": "#7cb266", "3.4": "#86d796",
-    "4.1": "#4db789", "4.2": "#5bdabe", "4.3": "#14b7ad", "4.4": "#48d8df", "4.5": "#1eb4cf", "4.6": "#5fd3fe", "4.7": "#52ade6", "4.8": "#9ac9fe",
-    "5.1": "#7fa4f1", "5.2": "#b7c2ff", "5.3": "#a59aed", "5.4": "#d4b9ff", "5.5": "#c491dd", "5.6": "#f4aef3",
+    "1.1": "#e88898", "1.2": "#fdafac", "1.3": "#e48e7a", "1.4": "#fbb292",
+    "2.1": "#db9561", "2.2": "#f0b97b", "2.3": "#c89d50", "2.4": "#dac276", "2.5": "#aea653",
+    "3.1": "#c0c982", "3.2": "#8fae67", "3.3": "#a5ce9b", "3.4": "#6cb381",
+    "4.1": "#8cd1b4", "4.2": "#4bb4a0", "4.3": "#6fd4cc", "4.4": "#38b4ba", "4.5": "#6bd2e1", "4.6": "#41b0d3", "4.7": "#80cdf4", "4.8": "#6caadd", "4.9": "#a3c5f9",
+    "5.1": "#89a3e6", "5.2": "#babefa", "5.3": "#a79ae7", "5.4": "#d4b7fa", "5.5": "#c491db", "5.6": "#f2acf1",
   };
   // Light or dark: one choice for the whole program, shared with the acronym sites.
   const THEME_KEY = "cwp:theme";

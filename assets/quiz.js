@@ -21,10 +21,33 @@
     return NQ.buildQuizQuestions(pool, count, TB.shuffleOn());
   }
 
+  // The bank was rolled back from the V8 topics to V7's on 12 December 2026. A quiz paused before that
+  // carries its own copy of each question with the old topic number, so on resuming it each question takes
+  // its V7 topic from the bank; a question that was set aside (V8's AI topic) leaves the quiz with its answer.
+  const BANK = "v7";
+  function toV7(s) {
+    if (!s || !Array.isArray(s.questions)) return false;
+    const keep = [];
+    s.questions.forEach((q, i) => { const b = TB.question(q.id); if (b && b.question === q.question) keep.push(i); });
+    if (!keep.length) return false;
+    const before = keep.filter((i) => i < s.currentIndex).length;
+    s.questions = keep.map((i) => { const b = TB.question(s.questions[i].id); return Object.assign({}, s.questions[i], { domain: b.domain, objectiveId: b.objectiveId, objective: b.objective }); });
+    s.answers = keep.map((i) => (s.answers || [])[i] == null ? null : s.answers[i]);
+    s.currentIndex = Math.min(before, s.questions.length - 1);   // the same question, or the next one kept
+    if (s.config && s.config.mode === "topic") {
+      const c = {}; s.questions.forEach((q) => { c[q.objectiveId] = (c[q.objectiveId] || 0) + 1; });
+      s.config.topic = Object.keys(c).sort((a, b) => c[b] - c[a])[0];
+    }
+    s.bank = BANK;
+    NQ.savePaused(s);
+    return true;
+  }
+
   function init() {
     if (isResume) {
       state = NQ.loadPaused();
       if (!state) { window.location.href = "index.html"; return; }
+      if (state.bank !== BANK && !toV7(state)) { NQ.clearPaused(); window.location.href = "index.html"; return; }
     } else {
       const config = NQ.loadConfig();
       if (!config) { window.location.href = "index.html"; return; }
@@ -38,6 +61,7 @@
         finished: false,
         filter: "all",
         startedAt: Date.now(),
+        bank: BANK,
       };
     }
     if (!state.filter) state.filter = "all";
@@ -407,6 +431,7 @@
         round: round + 1,
         filter: "all",
         startedAt: Date.now(),
+        bank: BANK,
       };
       renderQuiz();
     });
@@ -421,6 +446,7 @@
         finished: false,
         filter: "all",
         startedAt: Date.now(),
+        bank: BANK,
       };
       renderQuiz();
     });

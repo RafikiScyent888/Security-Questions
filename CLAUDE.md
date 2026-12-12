@@ -6,7 +6,7 @@ pixels, objectives from the owner's Google Doc, 20+ questions per topic.
 
 ## What this is
 
-A static Security+ (V8) practice site: `index.html` (dashboard and quick
+A static Security+ (SY0-701, the owner's "V7") practice site: `index.html` (dashboard and quick
 quizzes), `custom.html` (the Full Custom Quiz setup), `quiz.html` (runner and
 results). It is the same engine as the Network+ site
 (RafikiScyent888/Network-quizzes), so fixes to one usually apply to the other.
@@ -19,7 +19,46 @@ The topic list and question bank are in `assets/questions.js`, two lines long:
 Both are single-line JSON. Question ids are integers. GitHub Pages serves
 `main`.
 
-## Topics (30 September 2026)
+## Topics: back to V7 (12 December 2026)
+
+- **The owner, 12 December 2026:** "I need to roll back the all of the security objectives to this:
+  Security+ (V7) exam objectives summary ... I need this updated across all of the security training aids."
+  The doc's "Security+ (V7)" section, read that day, matches the list the owner sent word for word; the
+  verbatim copy is `verify/objectives-secplus-v7-2026-12-12.md`, and `verify/objectives.mjs` reads it.
+- **28 topics**, numbered in the doc's order (domain 1.0 holds 1.1 to 1.4, and so on), which is also the order
+  of CompTIA's SY0-701 objectives 1.1 to 5.6. Labels are the doc's bold names ("Security controls",
+  "Fundamental concepts" ...), domains the doc's words ("1.0 General security concepts").
+- **The owner's decisions that day:** the AI questions set aside (not deleted); the Retake Planner's V8 exam
+  replaced by V7; the "New for the updated objectives" filter points at the questions written that day; every
+  Security+ site calls the exam "Security+ (SY0-701)".
+- **Refiled one by one:** all 814 questions read again and filed under the V7 topic each tests. Most V8
+  topics carried straight across (V8 1.2 to V7 1.3, 1.3 to 1.4, 2.3 indicators to 2.4 Malicious activity, 2.4
+  vulnerabilities to 2.3, 4.5 IAM to 4.6, 4.6 to 4.7, 4.7 to 4.8, 4.8 to 4.9). The topics V7 has and V8
+  didn't were gathered from where V8 had sent them:
+  - 1.2 Fundamental concepts: CIA, non-repudiation (as a concept), AAA terms, zero trust, physical security
+    (access control vestibule), deception (honeypots), gap analysis.
+  - 2.5 Mitigation techniques: questions asking for the technique (segmentation to limit lateral movement,
+    allow listing, hardening by removing services and default accounts, least privilege, configuration
+    enforcement, patching).
+  - 4.5 Enterprise security: NAC, DNS filtering, email security (SPF, DKIM, DMARC), WAF rules, EDR/XDR, FIM,
+    UEBA, DLP tools, and secure protocol and port selection.
+  - Also moved: BIA, RTO, RPO, MTD and WRT to 5.2; digital forensics (chain of custody, imaging, volatile
+    data, legal hold) to 4.8; port security and 802.1X to 3.2; data owners to 5.1; drive disposal to 4.2.
+  Every question's V8 topic and V7 home is in `verify/v8-to-v7-refile-2026-12-12.json`.
+- **Set aside:** the 27 AI questions (V8's AI topic, ids 736 and 785-808, and two AI-assisted automation
+  questions, 809 and 813) are in `set-aside/v8-ai-questions.json`, exactly as they were, and no page loads that
+  file. If V8 comes back, they go back in under its AI topic.
+- **The floor:** every topic at 25 or more. 37 questions written 12 December 2026, ids 815-851, `source`
+  beginning "written 12 Dec 2026 for doc topic": 1.1 +6 (directive controls among them), 2.1 +4, 2.3 +1, 3.1
+  +3, 3.3 +4, 4.1 +3, 4.2 +2, 4.7 +2, 4.9 +7, 5.4 +4, 5.6 +1. Right answer longest in 9 of 37 (chance), answer
+  positions 9/10/10/8. 824 questions in all.
+- **A quiz paused before the roll-back** keeps its own copy of its questions with V8 topic numbers. On
+  resuming, `toV7()` in `quiz.js` gives each question its V7 topic from the bank, drops a set-aside question
+  with its answer (without this the page crashed on such a quiz), keeps the student's place, and renames a
+  "Practice this topic" quiz's topic; it marks the quiz `bank: "v7"`, as every new quiz is, so it runs once.
+  The Missed list already ignored ids not in the bank.
+
+## Topics, V8 (30 September 2026; replaced by V7 on 12 December 2026)
 
 - **Source:** the 26 topics come from the owner's "All updated Objectives" doc
   (Security+ V8), numbered in its order, with the doc's own wording as labels.
@@ -79,11 +118,14 @@ same day. (The CertMaster Learn address, the one thing left open, was settled
 - **`assets/testbank.js`** holds it all (colours, Missed list, Shuffle order,
   Easier reading, the confirm dialog, score card, "Study these first", parts
   bar, chips, map). `quiz.js` and `style.css` are Network+'s.
-- **Topic colours:** `TOPIC_COLOR`, 26 deep shades around the rainbow in topic
+- **Topic colours:** `TOPIC_COLOR`, deep shades around the rainbow in topic
   order, white lettering over 7:1 on each; a colour always goes with its
-  topic's number. Parts don't brighten on hover.
-- **"New for the updated objectives"** is the 41 questions whose `source`
-  begins "written 30 Sept 2026" (774-814).
+  topic's number. Parts don't brighten on hover. 26 for V8; on 12 December
+  2026 re-spaced to 28 for V7 by resampling the approved 26 along the same
+  path, neighbours alternating in lightness (white on every one 7.36:1 or more).
+- **"New for the updated objectives"** is the questions whose `source`
+  begins `NEW_SOURCE`: "written 30 Sept 2026" (774-814) for V8, and since
+  12 December 2026 "written 12 Dec 2026" (815-851), the V7 top-ups.
 - **Its own keys (a fix):** Security+ used to save under Network+'s keys
   (`nq_config`, `nq_paused_state`), and both sites live at
   rafikiscyent888.github.io, so a paused quiz showed on the other site. It now
@@ -121,8 +163,8 @@ How it works:
   Network+'s), every rule under `:root[data-theme="dark"]`: the program's dark
   look, as on Core 1.
 - **Topic colours in dark mode:** `TB.TOPIC_BRIGHT`, a bright shade of each
-  of the 26 hues, dark lettering over 7:1, neighbours alternating in
-  lightness. `tc(id)` carries both (`--tc`, `--tcb`).
+  of the hues (28 since 12 December 2026), dark lettering over 7:1 (7.54:1 or
+  more), neighbours alternating in lightness. `tc(id)` carries both (`--tc`, `--tcb`).
 - Three hard-coded greys (`color:#475569`) now use `var(--muted)`.
 
 ## AAA on gradients (fixed 31 October 2026)
@@ -150,13 +192,20 @@ Over 7:1 (4.5:1 for the large titles), both modes.
     dark (the device followed, live, until chosen; nothing saved until then;
     the button's words; `cwp:theme` on every page; a choice from another site;
     the choice beats the device; the bright shades).
-  - `--plant` runs 34 plants (`--only=<name>` runs one).
+  - `--plant` runs 37 plants (`--only=<name>` runs one); the colour plants and
+    the known quiz re-aimed at the V7 topics and colours on 12 December 2026.
   - Fixed 31 Oct: the "finish with questions left" step could land, after a
     reshuffle, on the question already answered (about one run in ten); it
     now answers it only if still open. A failed drive reports its lines.
 - `node verify/retake.mjs`
   - Drives "Retake the ones I missed".
   - `--plant` runs 7 plants.
+- `node verify/rollback.mjs` (12 December 2026)
+  - The set-aside AI questions are out of the bank and no page loads them; a
+    quiz paused on V8 resumes on V7 topics with answers and place kept; a V8
+    topic quiz names its V7 topic; an all-AI paused quiz is let go; a V7 pause
+    is left alone; the Missed list counts only questions still in the bank.
+  - `--plant` runs 8 plants (`--only=<name>` runs one).
 
 ## Contrast (fixed 30 September 2026)
 

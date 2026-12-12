@@ -131,17 +131,17 @@ async function run(dir) {
     ok(!/Practis/i.test(await page.evaluate(() => document.body.innerText)), 'no British "Practise" anywhere on the page');
     await page.evaluate(k => localStorage.removeItem(k), MISSED);
 
-    // ---- a known quiz: 6 from 4.6 (one of them new), 2 from 2.1, 2 from 4.7 ----
+    // ---- a known quiz: 6 from 4.1 (one of them new), 2 from 2.1, 2 from 4.7 ----
     const ids = await page.evaluate(() => {
       // new = written for the updated objectives; read straight from the bank, not through TB.isNew, which a plant may break
-      const nw = q => (q.source || '').startsWith('written 30 Sept 2026');
+      const nw = q => (q.source || '').startsWith('written 12 Dec 2026');
       const of = (s, f, n) => QUESTION_BANK.filter(q => q.objectiveId === s && f(q)).slice(0, n).map(q => q.id);
-      return [...of('4.6', q => !nw(q), 5), ...of('4.6', nw, 1), ...of('2.1', q => !nw(q), 2), ...of('4.7', q => !nw(q), 2)];
+      return [...of('4.1', q => !nw(q), 5), ...of('4.1', nw, 1), ...of('2.1', q => !nw(q), 2), ...of('4.7', q => !nw(q), 2)];
     });
     ok(ids.length === 10, 'could not build the known quiz');
     await page.evaluate(([k, ids]) => {
       const questions = ids.map(id => NQ.buildQuizQuestions([TB.question(id)], 1, false, true)[0]);
-      localStorage.setItem(k, JSON.stringify({ config: { mode: 'custom', count: 10, objectiveIds: ['2.1', '4.6', '4.7'], theme: 'theme-green', label: 'Known quiz' }, questions, answers: ids.map(() => null), currentIndex: 0, finished: false, filter: 'all', startedAt: 1 }));
+      localStorage.setItem(k, JSON.stringify({ config: { mode: 'custom', count: 10, objectiveIds: ['2.1', '4.1', '4.7'], theme: 'theme-green', label: 'Known quiz' }, questions, answers: ids.map(() => null), currentIndex: 0, finished: false, filter: 'all', startedAt: 1 }));
     }, [PAUSED, ids]);
     await page.goto(`${U}/quiz.html?resume=1`);
 
@@ -152,12 +152,12 @@ async function run(dir) {
     const borders = await page.$$eval('.qtile', ts => ts.map(t => getComputedStyle(t).borderTopColor));
     for (let i = 0; i < 10; i++) { const s = await sub(ids[i]); ok(cssRgb(borders[i]).join() === hexRgb(COL[s]).join(), `square ${i + 1}'s border is ${borders[i]}, not ${s}'s colour`); }
     const segs = await page.$$eval('.seg', ss => ss.map(s => [s.dataset.filter, s.getBoundingClientRect().width]));
-    ok(segs.map(s => s[0]).join() === '2.1,4.6,4.7', `parts bar shows [${segs.map(s => s[0])}]`);
-    const sw = segs.reduce((a, s) => a + s[1], 0), want = { '2.1': 0.2, '4.6': 0.6, '4.7': 0.2 };
+    ok(segs.map(s => s[0]).join() === '2.1,4.1,4.7', `parts bar shows [${segs.map(s => s[0])}]`);
+    const sw = segs.reduce((a, s) => a + s[1], 0), want = { '2.1': 0.2, '4.1': 0.6, '4.7': 0.2 };
     for (const [id, w] of segs) ok(Math.abs(w / sw - want[id]) < 0.02, `part ${id} is ${(w / sw * 100).toFixed(0)}% of the bar, expected ${want[id] * 100}%`);
     const chips = await page.$$eval('.chip', cs => cs.map(c => [c.dataset.filter, c.querySelector('.chip-n').textContent, c.disabled]));
     const cmap = Object.fromEntries(chips.map(c => [c[0], c[1]]));
-    ok(cmap.all === '0/10' && cmap['4.6'] === '0/6' && cmap['2.1'] === '0/2' && cmap['4.7'] === '0/2', `chip counts read ${JSON.stringify(cmap)}`);
+    ok(cmap.all === '0/10' && cmap['4.1'] === '0/6' && cmap['2.1'] === '0/2' && cmap['4.7'] === '0/2', `chip counts read ${JSON.stringify(cmap)}`);
     ok(cmap.new === '0/1', `the "New for the updated objectives" chip reads ${cmap.new}, expected 0/1`);
     ok(cmap.missed === '0' && chips.find(c => c[0] === 'missed')[2], 'the Missed chip is offered with nothing missed');
 
@@ -172,7 +172,7 @@ async function run(dir) {
     ok((await text('.sc-big')) === '33%', `score after 1 right of 3 reads "${await text('.sc-big')}"`);
     ok((await text('.sc-sub')) === '1 right of 3 answered · 7 left', `score line reads "${await text('.sc-sub')}"`);
     const rows = await page.$$eval('.sc-item', ls => ls.map(l => [l.querySelector('.sc-name').textContent.split(' ')[0], l.querySelector('.sc-n').textContent, l.querySelector('.sc-fill').style.width]));
-    ok(JSON.stringify(rows) === JSON.stringify([['2.1', '0/2 right', '0%'], ['4.6', '1/6 right', '16.7%'], ['4.7', '0/2 right', '0%']]), `score card rows read ${JSON.stringify(rows)}`);
+    ok(JSON.stringify(rows) === JSON.stringify([['2.1', '0/2 right', '0%'], ['4.1', '1/6 right', '16.7%'], ['4.7', '0/2 right', '0%']]), `score card rows read ${JSON.stringify(rows)}`);
     const m1 = await missed();
     ok(Object.keys(m1).sort().join() === [q1, q3].map(String).sort().join(), `the Missed list holds [${Object.keys(m1)}], expected the two answered wrong [${q1}, ${q3}]`);
     ok((await text('.chip[data-filter="missed"] .chip-n')) === '2', 'the Missed chip does not count 2');
@@ -374,8 +374,8 @@ if (process.argv.includes('--plant')) {
     'Missed chip takes unanswered': ['assets/testbank.js', 'if (f === "missed") return st[i] === "wrong";', 'if (f === "missed") return st[i] !== "right";'],
     'new chip counts every sourced one': ['assets/testbank.js', 'typeof q.source === "string" && q.source.indexOf(NEW_SOURCE) === 0', 'typeof q.source === "string"'],
     'parts all one width': ['assets/testbank.js', 'style="${tc(id)};flex-grow:${t}"', 'style="${tc(id)};flex-grow:1"'],
-    'two topics share a colour': ['assets/testbank.js', '"5.6": "#5f2360"', '"5.6": "#8e3649"'],
-    'a colour too light for lettering': ['assets/testbank.js', '"4.7": "#245c7e"', '"4.7": "#6b7cff"'],
+    'two topics share a colour': ['assets/testbank.js', '"5.6": "#612762"', '"5.6": "#8f384b"'],
+    'a colour too light for lettering': ['assets/testbank.js', '"4.7": "#11435a"', '"4.7": "#6b7cff"'],
     'old pause not moved': ['assets/common.js', '        localStorage.setItem(STORAGE.paused, raw);\n        localStorage.removeItem("nq_paused_state");', '        /* left where it was */'],
     "another site's pause moved": ['assets/common.js', ' && s.questions.every((q) => mine.get(q.id) === q.question)) {', ') {'],
     'ids looked up as numbers': ['assets/testbank.js', 'const question = (id) => BY_ID.get(String(id));', 'const question = (id) => BY_ID.get(id);'],
@@ -397,7 +397,7 @@ if (process.argv.includes('--plant')) {
     'device change not followed': ['assets/testbank.js', 'if (mq) { if (mq.addEventListener) mq.addEventListener("change", follow); else if (mq.addListener) mq.addListener(follow); }', ''],
     'device change beats a choice': ['assets/testbank.js', 'const follow = (e) => { if (chosen()) return;', 'const follow = (e) => {'],
     'theme lost on the setup page': ['custom.html', 'if (t !== "light" && t !== "dark") t = (window.matchMedia', 't = null; if (t !== "light" && t !== "dark") t = (window.matchMedia'],
-    'a bright shade too dark for lettering': ['assets/testbank.js', '"4.1": "#4db789"', '"4.1": "#2a6a50"'],
+    'a bright shade too dark for lettering': ['assets/testbank.js', '"4.1": "#8cd1b4"', '"4.1": "#2a6a50"'],
     'dark mode keeps the deep colours': ['assets/style.css', ':root[data-theme="dark"] .dot { background: var(--tcb);', ':root[data-theme="dark"] .dot { background: var(--tc);'],
   };
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'sq-scorecard-plant-'));

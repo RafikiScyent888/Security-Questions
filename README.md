@@ -9,15 +9,18 @@ by CompTIA. CompTIA and Security+ are trademarks of CompTIA, Inc.
 
 ## Topics
 
-The quiz's 26 topics come from the instructor's objectives list for
-Security+ (V8), numbered in its order: domain 1.0 General Security Concepts
-holds topics 1.1–1.3, and so on. The list gives no official sub-objective
-numbers, so these numbers are this site's, not CompTIA's. A verbatim copy of
-the list is in `verify/objectives-secplus-2026-09-30.md`.
+The quiz's 28 topics come from the instructor's objectives list for
+Security+ (V7), the SY0-701 exam, numbered in its order: domain 1.0 General
+security concepts holds topics 1.1–1.4, and so on, which is the order of
+CompTIA's SY0-701 objectives 1.1 to 5.6. A verbatim copy of the list is in
+`verify/objectives-secplus-v7-2026-12-12.md`.
 
-Every question was read and filed under the topic it actually tests
-(30 September 2026). Every topic has at least 20 questions; each topic that was short was topped up
-to 25.
+On 12 December 2026 the instructor rolled every Security+ aid back from the V8
+list to V7. Every question was read again and filed under the V7 topic it
+actually tests. The 27 questions on V8's AI topic, which V7 doesn't have, were
+set aside in `set-aside/v8-ai-questions.json` (no page loads it), so they can
+come back if V8 does. Every topic has at least 25 questions; 37 were written
+that day for the topics that were short.
 
 ## What's here
 
@@ -29,7 +32,7 @@ to 25.
   per-topic breakdown, review of missed questions with explanations for both
   the correct and incorrect answers, and "Retake the ones I missed").
 - `assets/questions.js` — the topic list (`window.OBJECTIVES`) and the
-  question bank (`window.QUESTION_BANK`, 814 questions). Edit it directly.
+  question bank (`window.QUESTION_BANK`, 824 questions). Edit it directly.
 - `assets/common.js`, `assets/quiz.js`, `assets/style.css` — app logic and
   styling.
 - The original standalone quiz files (`Sec + Day *.html`, `Overall *.html`,
