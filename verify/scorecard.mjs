@@ -41,7 +41,7 @@ import { fileURLToPath } from 'node:url';
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.join(HERE, '..');
 const PW = process.env.PW || '/opt/node22/lib/node_modules/playwright/index.mjs';
-const CHROME = process.env.CHROME || '/opt/pw-browsers/chromium-1194/chrome-linux/chrome';
+const CHROME = process.env.CHROME || '/opt/pw-browsers/chromium';
 const MISSED = 'sq_missed_v1', SHUF = 'sq_shuffle_v1', PAUSED = 'sq_paused_state', OLD_PAUSED = 'nq_paused_state';  // the old key, shared with Network+
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css' };
 

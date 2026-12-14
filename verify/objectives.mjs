@@ -131,8 +131,13 @@ async function run(dir, pending = PENDING) {
     // the newest questions play: a quiz on the newest topics (or on every topic, before any
     // are written), answered right, is marked right
     const newest = B.filter(x => x.source && x.source.startsWith('written 12 Dec 2026'));
-    const topics = newest.length ? [...new Set(newest.map(x => x.objectiveId))] : O.map(o => o.id);
-    await page.evaluate(t => { localStorage.clear(); sessionStorage.setItem('sq_config', JSON.stringify({ mode: 'custom', count: 24, objectiveIds: t, theme: 'theme-green', label: 'New questions' })); }, topics);
+    // (14 Dec 2026) on the Missed list, played as a Missed-list quiz: every question drawn is a new one (a quiz on their topics drew
+    // from hundreds of older questions too, and three new ones in 24 was a coin toss)
+    const pick = (newest.length ? newest : B).slice(0, 24);   // 24, all answered: the score bars below are read as full
+    await page.evaluate(({ ids, all }) => { localStorage.clear(); const m = {}; for (const id of ids) m[id] = { n: 1, at: Date.now() };
+      localStorage.setItem('sq_missed_v1', JSON.stringify(m));
+      sessionStorage.setItem('sq_config', JSON.stringify({ mode: 'missed', count: ids.length, objectiveIds: all, theme: 'theme-storm', label: 'New questions' })); },
+      { ids: pick.map(x => String(x.id)), all: O.map(o => o.id) });
     await page.goto(`${URL}/quiz.html`);
     let played = 0;
     for (let i = 0; i < 24 && (await page.$('.question-text')); i++) {
@@ -148,7 +153,7 @@ async function run(dir, pending = PENDING) {
       if (newest.includes(x)) played++;
       await page.click('#primaryBtn');
     }
-    if (newest.length) ok(played >= 3, `only ${played} of 24 questions on the newest topics were new ones`);  // random draw: well above 3 expected
+    if (newest.length) ok(played === Math.min(24, newest.length), `${played} of ${Math.min(24, newest.length)} questions in a quiz of the newest ones were new ones`);
     ok(await page.$eval('body', b => /100/.test(b.textContent)), '24 right answers did not score 100');
     // the per-topic score bars paint: all right means every fill spans its whole bar
     const bars = await page.$$eval('.sc-bar', bs => bs.map(b => [b.getBoundingClientRect().width, b.querySelector('.sc-fill').getBoundingClientRect().width]));  // the score card's bars, since 31 October 2026
@@ -171,7 +176,8 @@ if (process.argv.includes('--plant')) {
     'topic in the wrong domain': data(O => { O.find(o => o.id === '5.2').domain = '4.0 Security Operations'; }),
     'question on an old topic': data((O, B) => { B[0].objectiveId = '6.1'; }),
     'question with a stale label': data((O, B) => { B.find(q => q.objectiveId === '1.2').objective = 'Change Management'; }),
-    'topic below 20': data((O, B) => { const drop = new Set(B.filter(q => q.objectiveId === '4.7').slice(0, 1).map(q => q.id)); for (let i = B.length - 1; i >= 0; i--) if (drop.has(B[i].id)) B.splice(i, 1); }),
+    // leaves 4.7 at 19, whatever it holds (it dropped one question, which stopped taking 4.7 under 20 once it held 25: 14 Dec 2026)
+    'topic below 20': data((O, B) => { const t = B.filter(q => q.objectiveId === '4.7'); const drop = new Set(t.slice(0, t.length - 19).map(q => q.id)); for (let i = B.length - 1; i >= 0; i--) if (drop.has(B[i].id)) B.splice(i, 1); }),
     // carries its own PENDING list, so it keeps working once the real list is empty
     'pending topic filled but still listed': { ...data(() => {}), pending: [...PENDING, '4.7'] },
     'option left without a why': data((O, B) => { B[B.length - 1].optionExplanations[1] = ''; }),
@@ -188,7 +194,10 @@ if (process.argv.includes('--plant')) {
     'one-topic quiz ignores the choice': { custom: custom.replace('const objectiveIds = selectedObjectiveIds();', 'const objectiveIds = window.OBJECTIVES.map((o) => o.id);') },
   };
   let missed = 0;
+  const only = (process.argv.find(a => a.startsWith('--only=')) || '').slice(7);   // --only=<name>: one plant
+  if (only && !PLANTS[only]) { console.log(`no plant named "${only}"`); process.exit(2); }
   for (const [name, p] of Object.entries(PLANTS)) {
+    if (only && name !== only) continue;
     if (p.custom === custom) { console.log(`STALE  ${name}: the plant changed nothing`); missed++; continue; }
     const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'sq-obj-'));
     fs.cpSync(ROOT, tmp, { recursive: true, filter: s => !s.includes(`${path.sep}.git`) });
@@ -215,7 +224,7 @@ if (process.argv.includes('--plant')) {
     console.log(`${f.length ? 'CAUGHT' : 'MISSED'} ${name.padEnd(38)} ${(f[0] || '').slice(0, 110)}`);
     if (!f.length) missed++;
   }
-  console.log(missed ? `${missed} plant(s) got through` : `all ${Object.keys(PLANTS).length} plants caught`);
+  console.log(missed ? `${missed} plant(s) got through` : `all ${only ? 1 : Object.keys(PLANTS).length} plants caught`);
   process.exit(missed ? 1 : 0);
 } else {
   const fails = await run(process.argv[2] || ROOT);

@@ -185,7 +185,7 @@ Over 7:1 (4.5:1 for the large titles), both modes.
     43's key stays fixed.
   - Drives `custom.html` and a quiz, including the results screen's score bars.
   - Fails on literal `**` formatting marks.
-  - `--plant` runs 20 plants.
+  - `--plant` runs 20 plants (`--only=<name>` runs one).
 - `node verify/scorecard.mjs`
   - Drives the score card, map, chips, parts bar, Missed list, Reset, the
     prompts, Shuffle order, review, Easier reading, the key move and light or
@@ -229,8 +229,19 @@ the before/after preview: "I like all of the changes in all of the quizzes".
 
 Run it after any colour or layout change.
 
-## Known, not yet fixed
+## The accreditation pass (14 December 2026)
 
-- **Footer:** it reads "Security+ Practice Hub · For educational purposes
-  only · Not affiliated with CompTIA". It is waiting for the owner's go-ahead
-  to change it.
+The owner said yes to the program footer on every site (13 December 2026), which covers the footer this file had waiting. Every page
+was measured as it opens (desk and phone), after every press, with every control reached by Tab and hovered, in both themes and on a
+device set to dark, and for footers, covers, overlap, width and outside fetches. Before: 0 of 379 runs under the floor as the pages opened; after presses, one kind (the Full Custom Quiz page's warning, below); the footer was the short one.
+- **The program footer**, its own navy band with the program's full wording, from `renderFooter()` in `assets/common.js`, on the dashboard, the Full Custom Quiz page and the quiz (it said "Security+ Practice Hub · For educational purposes only · Not affiliated with CompTIA").
+- **The Full Custom Quiz page's warning** when the picked topics hold too few questions ("Only 0 questions available ...",
+  after Deselect All): `#991b1b` on its pale red was 6.80:1; same hue, deeper (`#7f1d1d`), 8.2:1.
+- Every check here names the browser where the November rebuild put it (`/opt/pw-browsers/chromium`; `CHROME` still comes first).
+- **`verify/objectives.mjs`, two fixes found by running it on the new tree.** "The newest questions play" drew 24 at random from the
+  newest questions' topics and wanted 3 or more new ones: a coin toss (it drew 1 and 2), not a check. It now puts the first 24 newest
+  questions on the Missed list and plays a Missed-list quiz, so every one drawn is new and all 24 must play and be marked right. And
+  the plant "topic below 20" took one question off 4.7, which stopped taking it under 20 once the V7 rollback gave it 25 (the plant got
+  through on the live check too); it now leaves 4.7 at 19, whatever it holds. All 20 plants caught.
+- **`bash verify/all.sh`** runs the program's tools (see CySA-Sims' and Network-Sims' CLAUDE.md for how each works and was
+  calibrated) and then this bank's own checks (objectives, scorecard, retake, contrast, rollback). Each own check has its plants (`--plant`, above).
